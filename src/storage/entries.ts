@@ -1,5 +1,7 @@
 import type { DailyEntry } from '../types'
 import { getSession } from './auth'
+import { isCloudEnabled } from '../lib/supabase'
+import { cloudGetEntries, cloudUpsertEntry } from './cloud'
 
 const LEGACY_KEY = 'moodly_entries'
 let memoryStore: DailyEntry[] | null = null
@@ -40,7 +42,6 @@ export function clearEntriesCache(): void {
   memoryUserId = null
 }
 
-/** Remove old global demo data key from earlier versions */
 export function migrateLegacyStorage(): void {
   try {
     localStorage.removeItem(LEGACY_KEY)
@@ -55,15 +56,43 @@ export function loadEntries(userId?: string): DailyEntry[] {
   return readStore(id)
 }
 
+export async function fetchEntries(userId?: string): Promise<DailyEntry[]> {
+  const session = getSession()
+  const id = userId ?? session?.userId
+  if (!id) return []
+
+  if (isCloudEnabled && session?.token) {
+    const result = await cloudGetEntries(session.token)
+    if (!result.ok) return []
+    memoryStore = result.entries
+    memoryUserId = id
+    return result.entries
+  }
+
+  return loadEntries(id)
+}
+
 export function saveEntries(entries: DailyEntry[], userId?: string): void {
   const id = userId ?? getSession()?.userId
   if (!id) return
   writeStore(id, entries)
 }
 
-export function addEntry(entry: DailyEntry, userId?: string): DailyEntry[] {
-  const id = userId ?? getSession()?.userId
+export async function addEntry(
+  entry: DailyEntry,
+  userId?: string,
+): Promise<DailyEntry[]> {
+  const session = getSession()
+  const id = userId ?? session?.userId
   if (!id) return []
+
+  if (isCloudEnabled && session?.token) {
+    const result = await cloudUpsertEntry(session.token, entry)
+    if (!result.ok) return loadEntries(id)
+
+    const entries = await fetchEntries(id)
+    return entries
+  }
 
   const entries = loadEntries(id)
   const filtered = entries.filter((e) => e.date !== entry.date)

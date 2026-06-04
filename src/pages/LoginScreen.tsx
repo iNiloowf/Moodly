@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AppIcon } from '../ui/MoodlyIcon'
-import { login, register } from '../storage/auth'
+import { isCloudEnabled, login, register } from '../storage/auth'
 import type { User } from '../types'
 
 interface LoginScreenProps {
@@ -122,7 +122,9 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
       </form>
 
       <p className="mt-6 text-center text-xs font-medium text-gray-400">
-        Your journal is saved privately on this device
+        {isCloudEnabled
+          ? '☁️ Synced across phone, tablet & PC'
+          : '⚠️ Accounts only work on this browser until cloud sync is enabled'}
       </p>
     </div>
   )

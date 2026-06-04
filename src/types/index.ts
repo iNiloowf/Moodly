@@ -31,7 +31,7 @@ export interface CheckInDraft {
 export interface User {
   id: string
   name: string
-  passwordHash: string
+  passwordHash?: string
   createdAt: string
   bio?: string
   goal?: string
@@ -48,6 +48,8 @@ export interface UserProfileUpdate {
 export interface Session {
   userId: string
   name: string
+  token?: string
+  user?: User
 }
 
 export const MOOD_OPTIONS: { value: Mood; emoji: string; label: string }[] = [

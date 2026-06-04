@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import type { DailyEntry, TabId, User } from './types'
-import { getCurrentUser, logout } from './storage/auth'
-import { addEntry, loadEntries, clearEntriesCache, migrateLegacyStorage, getTodayDate } from './storage/entries'
+import { getCurrentUser, logout, restoreCloudSession, isCloudEnabled } from './storage/auth'
+import { addEntry, fetchEntries, clearEntriesCache, migrateLegacyStorage, getTodayDate } from './storage/entries'
 import { BottomNav } from './ui/components'
 import { CheckInFlow } from './journal/CheckInFlow'
 import { HomeScreen } from './pages/HomeScreen'
@@ -16,26 +16,55 @@ export default function App() {
   const [entries, setEntries] = useState<DailyEntry[]>([])
   const [activeTab, setActiveTab] = useState<TabId>('home')
   const [checkInOpen, setCheckInOpen] = useState(false)
+  const [booting, setBooting] = useState(isCloudEnabled)
 
   useEffect(() => {
     migrateLegacyStorage()
   }, [])
 
   useEffect(() => {
-    if (user) {
-      setEntries(loadEntries(user.id))
-    } else {
-      clearEntriesCache()
-      setEntries([])
+    let cancelled = false
+
+    async function boot() {
+      if (isCloudEnabled) {
+        const restored = await restoreCloudSession()
+        if (!cancelled && restored) setUser(restored)
+      }
+      if (!cancelled) setBooting(false)
     }
-  }, [user])
+
+    boot()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function load() {
+      if (!user) {
+        clearEntriesCache()
+        setEntries([])
+        return
+      }
+
+      const data = await fetchEntries(user.id)
+      if (!cancelled) setEntries(data)
+    }
+
+    if (!booting) load()
+    return () => {
+      cancelled = true
+    }
+  }, [user, booting])
 
   const todayEntry = entries.find((e) => e.date === getTodayDate())
 
   const handleSave = useCallback(
-    (entry: DailyEntry) => {
+    async (entry: DailyEntry) => {
       if (!user) return
-      const updated = addEntry(entry, user.id)
+      const updated = await addEntry(entry, user.id)
       setEntries(updated)
     },
     [user],
@@ -45,9 +74,10 @@ export default function App() {
     setCheckInOpen(true)
   }, [])
 
-  const handleLogin = useCallback((loggedInUser: User) => {
+  const handleLogin = useCallback(async (loggedInUser: User) => {
     setUser(loggedInUser)
-    setEntries(loadEntries(loggedInUser.id))
+    const data = await fetchEntries(loggedInUser.id)
+    setEntries(data)
   }, [])
 
   const handleUpdateUser = useCallback((updated: User) => {
@@ -62,6 +92,14 @@ export default function App() {
     setActiveTab('home')
     setCheckInOpen(false)
   }, [])
+
+  if (booting) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center text-sm font-semibold text-gray-400">
+        Loading Moodly…
+      </div>
+    )
+  }
 
   if (!user) {
     return <LoginScreen onSuccess={handleLogin} />
@@ -87,6 +125,10 @@ export default function App() {
             entries={entries}
             onUpdateUser={handleUpdateUser}
             onLogout={handleLogout}
+            onSynced={async (syncedUser) => {
+              setUser(syncedUser)
+              setEntries(await fetchEntries(syncedUser.id))
+            }}
           />
         )}
       </main>
