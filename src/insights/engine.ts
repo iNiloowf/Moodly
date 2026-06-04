@@ -12,11 +12,9 @@ export interface WeeklyStats {
   moodTrend: 'up' | 'down' | 'stable'
 }
 
-import type { MoodlyIconName } from '../ui/icons'
-
 export interface Insight {
   id: string
-  icon: MoodlyIconName
+  emoji: string
   title: string
   message: string
   type: 'positive' | 'warning' | 'neutral'
@@ -88,7 +86,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.entryCount === 0) {
     insights.push({
       id: 'no-data',
-      icon: 'mood',
+      emoji: '📝',
       title: 'Start your journey',
       message: 'Log your first check-in to unlock weekly insights!',
       type: 'neutral',
@@ -99,7 +97,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.avgMood >= 3.2 && stats.avgEnergy >= 2.2) {
     insights.push({
       id: 'productive-week',
-      icon: 'sun',
+      emoji: '🔥',
       title: 'Productive week',
       message: 'You had a productive week with good mood and energy!',
       type: 'positive',
@@ -109,7 +107,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.avgMood >= 3.5) {
     insights.push({
       id: 'great-mood',
-      icon: 'mood',
+      emoji: '✨',
       title: 'Mood shining bright',
       message: 'Your average mood this week has been really positive!',
       type: 'positive',
@@ -119,7 +117,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.lowEnergyDays >= 3) {
     insights.push({
       id: 'low-energy-warning',
-      icon: 'drop',
+      emoji: '⚠️',
       title: 'Energy dip detected',
       message: `You had ${stats.lowEnergyDays} low energy days this week. Consider more rest.`,
       type: 'warning',
@@ -129,7 +127,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.moodTrend === 'down') {
     insights.push({
       id: 'mood-drop',
-      icon: 'drop',
+      emoji: '📉',
       title: 'Mood trend declining',
       message: 'Your mood dipped toward the end of the week. Be kind to yourself.',
       type: 'warning',
@@ -139,7 +137,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.moodTrend === 'up') {
     insights.push({
       id: 'mood-rise',
-      icon: 'mood',
+      emoji: '📈',
       title: 'Mood on the rise',
       message: 'Your mood improved throughout the week — keep it up!',
       type: 'positive',
@@ -157,7 +155,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (midWeekLowEnergy >= 2) {
     insights.push({
       id: 'midweek-energy',
-      icon: 'drop',
+      emoji: '⚡',
       title: 'Mid-week slump',
       message: 'Your energy was lower mid-week. A break might help!',
       type: 'warning',
@@ -167,7 +165,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.avgSleep < 2 && stats.entryCount >= 3) {
     insights.push({
       id: 'sleep-quality',
-      icon: 'sleep',
+      emoji: '💤',
       title: 'Sleep needs attention',
       message: 'Your sleep quality has been below average this week.',
       type: 'warning',
@@ -177,7 +175,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (stats.avgSleep >= 2.5) {
     insights.push({
       id: 'good-sleep',
-      icon: 'sleep',
+      emoji: '🌙',
       title: 'Restful nights',
       message: 'Great sleep quality this week — your body thanks you!',
       type: 'positive',
@@ -187,7 +185,7 @@ export function generateInsights(entries: DailyEntry[]): Insight[] {
   if (insights.length === 0) {
     insights.push({
       id: 'steady-week',
-      icon: 'sun',
+      emoji: '🌿',
       title: 'Steady week',
       message: 'A balanced week overall. Keep tracking to spot patterns!',
       type: 'neutral',

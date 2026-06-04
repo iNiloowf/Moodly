@@ -1,38 +1,77 @@
 import { useState, useCallback, useEffect } from 'react'
-import type { DailyEntry, TabId } from './types'
-import { addEntry, seedDemoEntries, getTodayDate } from './storage/entries'
+import type { DailyEntry, TabId, User } from './types'
+import { getCurrentUser, logout } from './storage/auth'
+import { addEntry, loadEntries, clearEntriesCache, migrateLegacyStorage, getTodayDate } from './storage/entries'
 import { BottomNav } from './ui/components'
 import { CheckInFlow } from './journal/CheckInFlow'
 import { HomeScreen } from './pages/HomeScreen'
 import { JournalScreen } from './pages/JournalScreen'
 import { InsightsScreen } from './pages/InsightsScreen'
 import { TimelineScreen } from './pages/TimelineScreen'
+import { LoginScreen } from './pages/LoginScreen'
 
 export default function App() {
-  const [entries, setEntries] = useState<DailyEntry[]>(() => seedDemoEntries())
+  const [user, setUser] = useState<User | null>(() => getCurrentUser())
+  const [entries, setEntries] = useState<DailyEntry[]>([])
   const [activeTab, setActiveTab] = useState<TabId>('home')
   const [checkInOpen, setCheckInOpen] = useState(false)
 
   useEffect(() => {
-    setEntries(seedDemoEntries())
+    migrateLegacyStorage()
   }, [])
+
+  useEffect(() => {
+    if (user) {
+      setEntries(loadEntries(user.id))
+    } else {
+      clearEntriesCache()
+      setEntries([])
+    }
+  }, [user])
 
   const todayEntry = entries.find((e) => e.date === getTodayDate())
 
-  const handleSave = useCallback((entry: DailyEntry) => {
-    const updated = addEntry(entry)
-    setEntries(updated)
-  }, [])
+  const handleSave = useCallback(
+    (entry: DailyEntry) => {
+      if (!user) return
+      const updated = addEntry(entry, user.id)
+      setEntries(updated)
+    },
+    [user],
+  )
 
   const handleCheckIn = useCallback(() => {
     setCheckInOpen(true)
   }, [])
 
+  const handleLogin = useCallback((loggedInUser: User) => {
+    setUser(loggedInUser)
+    setEntries(loadEntries(loggedInUser.id))
+  }, [])
+
+  const handleLogout = useCallback(() => {
+    logout()
+    clearEntriesCache()
+    setUser(null)
+    setEntries([])
+    setActiveTab('home')
+    setCheckInOpen(false)
+  }, [])
+
+  if (!user) {
+    return <LoginScreen onSuccess={handleLogin} />
+  }
+
   return (
     <div className="mx-auto min-h-dvh max-w-md">
       <main className="px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))]">
         {activeTab === 'home' && (
-          <HomeScreen entries={entries} onCheckIn={handleCheckIn} />
+          <HomeScreen
+            entries={entries}
+            userName={user.name}
+            onCheckIn={handleCheckIn}
+            onLogout={handleLogout}
+          />
         )}
         {activeTab === 'journal' && <JournalScreen entries={entries} />}
         {activeTab === 'insights' && <InsightsScreen entries={entries} />}

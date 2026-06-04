@@ -1,51 +1,81 @@
 import type { DailyEntry } from '../types'
+import { getSession } from './auth'
 
-const STORAGE_KEY = 'moodly_entries'
+const LEGACY_KEY = 'moodly_entries'
 let memoryStore: DailyEntry[] | null = null
+let memoryUserId: string | null = null
 
-function readStore(): DailyEntry[] {
-  if (memoryStore) return memoryStore
+function entriesKey(userId: string): string {
+  return `moodly_entries_${userId}`
+}
+
+function readStore(userId: string): DailyEntry[] {
+  if (memoryStore && memoryUserId === userId) return memoryStore
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(entriesKey(userId))
     if (!raw) return []
     const parsed = JSON.parse(raw) as DailyEntry[]
-    return parsed.sort(
+    memoryStore = parsed.sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     )
+    memoryUserId = userId
+    return memoryStore
   } catch {
     return []
   }
 }
 
-function writeStore(entries: DailyEntry[]): void {
+function writeStore(userId: string, entries: DailyEntry[]): void {
   memoryStore = entries
+  memoryUserId = userId
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+    localStorage.setItem(entriesKey(userId), JSON.stringify(entries))
   } catch {
-    // localStorage unavailable — memory fallback only
+    // localStorage unavailable
   }
 }
 
-export function loadEntries(): DailyEntry[] {
-  return readStore()
+export function clearEntriesCache(): void {
+  memoryStore = null
+  memoryUserId = null
 }
 
-export function saveEntries(entries: DailyEntry[]): void {
-  writeStore(entries)
+/** Remove old global demo data key from earlier versions */
+export function migrateLegacyStorage(): void {
+  try {
+    localStorage.removeItem(LEGACY_KEY)
+  } catch {
+    // ignore
+  }
 }
 
-export function addEntry(entry: DailyEntry): DailyEntry[] {
-  const entries = loadEntries()
+export function loadEntries(userId?: string): DailyEntry[] {
+  const id = userId ?? getSession()?.userId
+  if (!id) return []
+  return readStore(id)
+}
+
+export function saveEntries(entries: DailyEntry[], userId?: string): void {
+  const id = userId ?? getSession()?.userId
+  if (!id) return
+  writeStore(id, entries)
+}
+
+export function addEntry(entry: DailyEntry, userId?: string): DailyEntry[] {
+  const id = userId ?? getSession()?.userId
+  if (!id) return []
+
+  const entries = loadEntries(id)
   const filtered = entries.filter((e) => e.date !== entry.date)
   const updated = [entry, ...filtered].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   )
-  saveEntries(updated)
+  saveEntries(updated, id)
   return updated
 }
 
-export function getEntryByDate(date: string): DailyEntry | undefined {
-  return loadEntries().find((e) => e.date === date)
+export function getEntryByDate(date: string, userId?: string): DailyEntry | undefined {
+  return loadEntries(userId).find((e) => e.date === date)
 }
 
 export function getTodayDate(): string {
@@ -80,48 +110,4 @@ export function formatFullDate(dateStr: string): string {
     month: 'long',
     day: 'numeric',
   })
-}
-
-export function seedDemoEntries(): DailyEntry[] {
-  const existing = loadEntries()
-  if (existing.length > 0) return existing
-
-  const demo: DailyEntry[] = []
-  const moods = ['happy', 'normal', 'low', 'stressed', 'happy', 'normal', 'happy'] as const
-  const energies = ['high', 'medium', 'low', 'medium', 'high', 'low', 'medium'] as const
-  const sleeps = ['great', 'okay', 'bad', 'okay', 'great', 'okay', 'great'] as const
-  const habitsList = [
-    ['gym', 'work'],
-    ['work', 'study'],
-    ['rest'],
-    ['work'],
-    ['gym', 'social'],
-    ['study', 'rest'],
-    ['social', 'rest'],
-  ] as const
-
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    const year = d.getFullYear()
-    const month = String(d.getMonth() + 1).padStart(2, '0')
-    const day = String(d.getDate()).padStart(2, '0')
-    const dateStr = `${year}-${month}-${day}`
-    const idx = 6 - i
-    demo.push({
-      id: `demo-${idx}`,
-      date: dateStr,
-      mood: moods[idx],
-      energy: energies[idx],
-      sleep: sleeps[idx],
-      appetite: energies[idx],
-      focus: energies[idx],
-      habits: [...habitsList[idx]],
-      note: idx === 3 ? 'Felt overwhelmed with deadlines' : undefined,
-      createdAt: d.toISOString(),
-    })
-  }
-
-  saveEntries(demo)
-  return demo
 }
