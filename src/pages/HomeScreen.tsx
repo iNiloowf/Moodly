@@ -1,4 +1,4 @@
-import type { DailyEntry } from '../types'
+import type { DailyEntry, User } from '../types'
 import { formatDate, getTodayDate } from '../storage/entries'
 import {
   generateSummary,
@@ -8,6 +8,7 @@ import {
 } from '../journal/summaries'
 import { HABIT_OPTIONS } from '../types'
 import { AppIcon } from '../ui/MoodlyIcon'
+import { ProfileAvatar } from '../ui/ProfileAvatar'
 import {
   EntryCard,
   FloatingActionButton,
@@ -16,12 +17,12 @@ import {
 
 interface HomeScreenProps {
   entries: DailyEntry[]
-  userName: string
+  user: User
   onCheckIn: () => void
-  onLogout: () => void
+  onOpenProfile: () => void
 }
 
-export function HomeScreen({ entries, userName, onCheckIn, onLogout }: HomeScreenProps) {
+export function HomeScreen({ entries, user, onCheckIn, onOpenProfile }: HomeScreenProps) {
   const todayEntry = entries.find((e) => e.date === getTodayDate())
   const recentEntries = entries.slice(0, 5)
 
@@ -33,8 +34,13 @@ export function HomeScreen({ entries, userName, onCheckIn, onLogout }: HomeScree
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-gray-800">Moodly</h1>
             <p className="mt-0.5 text-sm font-medium text-gray-400">
-              Hi {userName} 🌸
+              Hi {user.name} 🌸
             </p>
+            {user.goal && (
+              <p className="mt-1 text-xs font-semibold text-lavender-400">
+                🎯 {user.goal}
+              </p>
+            )}
           </div>
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -51,10 +57,11 @@ export function HomeScreen({ entries, userName, onCheckIn, onLogout }: HomeScree
             </button>
           )}
           <button
-            onClick={onLogout}
-            className="text-xs font-semibold text-gray-400 transition hover:text-gray-600"
+            onClick={onOpenProfile}
+            className="transition hover:scale-105 active:scale-95"
+            aria-label="Open profile"
           >
-            Log out
+            <ProfileAvatar name={user.name} avatar={user.avatar} size={36} />
           </button>
         </div>
       </header>

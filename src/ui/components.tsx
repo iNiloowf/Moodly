@@ -11,19 +11,20 @@ const tabs: { id: TabId; label: string; icon: string }[] = [
   { id: 'journal', label: 'Journal', icon: '📔' },
   { id: 'insights', label: 'Insights', icon: '💡' },
   { id: 'timeline', label: 'Timeline', icon: '📅' },
+  { id: 'profile', label: 'Profile', icon: '👤' },
 ]
 
 export function BottomNav({ active, onChange }: BottomNavProps) {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-lavender-100/60 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-md items-center justify-around px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {tabs.map((tab) => {
           const isActive = active === tab.id
           return (
             <button
               key={tab.id}
               onClick={() => onChange(tab.id)}
-              className={`flex flex-col items-center gap-0.5 rounded-2xl px-4 py-1.5 transition-all duration-300 ${
+              className={`flex flex-col items-center gap-0.5 rounded-2xl px-2.5 py-1.5 transition-all duration-300 ${
                 isActive
                   ? 'scale-105 text-lavender-400'
                   : 'text-gray-400 hover:text-gray-600'

@@ -1,4 +1,4 @@
-import type { Session, User } from '../types'
+import type { Session, User, UserProfileUpdate } from '../types'
 
 const USERS_KEY = 'moodly_users'
 const SESSION_KEY = 'moodly_session'
@@ -109,4 +109,53 @@ export function logout(): void {
   } catch {
     // ignore
   }
+}
+
+export function updateProfile(
+  userId: string,
+  updates: UserProfileUpdate,
+): { ok: true; user: User } | { ok: false; error: string } {
+  const users = loadUsers()
+  const index = users.findIndex((u) => u.id === userId)
+  if (index === -1) {
+    return { ok: false, error: 'User not found' }
+  }
+
+  const current = users[index]
+
+  if (updates.name !== undefined) {
+    const trimmedName = updates.name.trim()
+    if (trimmedName.length < 2) {
+      return { ok: false, error: 'Name must be at least 2 characters' }
+    }
+    const taken = users.some(
+      (u) => u.id !== userId && u.name.toLowerCase() === trimmedName.toLowerCase(),
+    )
+    if (taken) {
+      return { ok: false, error: 'This name is already taken' }
+    }
+    current.name = trimmedName
+  }
+
+  if (updates.bio !== undefined) {
+    current.bio = updates.bio.trim().slice(0, 160) || undefined
+  }
+
+  if (updates.goal !== undefined) {
+    current.goal = updates.goal.trim().slice(0, 80) || undefined
+  }
+
+  if (updates.avatar !== undefined) {
+    current.avatar = updates.avatar ?? undefined
+  }
+
+  users[index] = current
+  saveUsers(users)
+
+  const session = getSession()
+  if (session?.userId === userId) {
+    writeJson(SESSION_KEY, { userId: current.id, name: current.name })
+  }
+
+  return { ok: true, user: current }
 }

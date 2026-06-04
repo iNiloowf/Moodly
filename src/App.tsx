@@ -8,6 +8,7 @@ import { HomeScreen } from './pages/HomeScreen'
 import { JournalScreen } from './pages/JournalScreen'
 import { InsightsScreen } from './pages/InsightsScreen'
 import { TimelineScreen } from './pages/TimelineScreen'
+import { ProfileScreen } from './pages/ProfileScreen'
 import { LoginScreen } from './pages/LoginScreen'
 
 export default function App() {
@@ -49,6 +50,10 @@ export default function App() {
     setEntries(loadEntries(loggedInUser.id))
   }, [])
 
+  const handleUpdateUser = useCallback((updated: User) => {
+    setUser(updated)
+  }, [])
+
   const handleLogout = useCallback(() => {
     logout()
     clearEntriesCache()
@@ -68,14 +73,22 @@ export default function App() {
         {activeTab === 'home' && (
           <HomeScreen
             entries={entries}
-            userName={user.name}
+            user={user}
             onCheckIn={handleCheckIn}
-            onLogout={handleLogout}
+            onOpenProfile={() => setActiveTab('profile')}
           />
         )}
         {activeTab === 'journal' && <JournalScreen entries={entries} />}
         {activeTab === 'insights' && <InsightsScreen entries={entries} />}
         {activeTab === 'timeline' && <TimelineScreen entries={entries} />}
+        {activeTab === 'profile' && (
+          <ProfileScreen
+            user={user}
+            entries={entries}
+            onUpdateUser={handleUpdateUser}
+            onLogout={handleLogout}
+          />
+        )}
       </main>
 
       <BottomNav active={activeTab} onChange={setActiveTab} />

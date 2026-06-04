@@ -16,7 +16,7 @@ export interface DailyEntry {
   createdAt: string
 }
 
-export type TabId = 'home' | 'journal' | 'insights' | 'timeline'
+export type TabId = 'home' | 'journal' | 'insights' | 'timeline' | 'profile'
 
 export interface CheckInDraft {
   mood: Mood | null
@@ -33,6 +33,16 @@ export interface User {
   name: string
   passwordHash: string
   createdAt: string
+  bio?: string
+  goal?: string
+  avatar?: string
+}
+
+export interface UserProfileUpdate {
+  name?: string
+  bio?: string
+  goal?: string
+  avatar?: string | null
 }
 
 export interface Session {
