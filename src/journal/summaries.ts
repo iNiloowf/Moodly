@@ -35,6 +35,13 @@ export function generateSummary(entry: DailyEntry): string {
   return 'Another day logged in your journal 📔'
 }
 
+import type { MoodlyIconName } from '../ui/icons'
+import { MOOD_ICONS } from '../ui/icons'
+
+export function getMoodIcon(mood: Mood): MoodlyIconName {
+  return MOOD_ICONS[mood]
+}
+
 export function getMoodEmoji(mood: Mood): string {
   const map: Record<Mood, string> = {
     happy: '😊',

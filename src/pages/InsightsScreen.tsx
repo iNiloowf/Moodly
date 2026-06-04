@@ -20,11 +20,11 @@ export function InsightsScreen({ entries }: InsightsScreenProps) {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Insights" subtitle="Your weekly mood patterns 💡" />
+      <PageHeader title="Insights" subtitle="Your weekly mood patterns" />
 
       {entries.length === 0 ? (
         <EmptyState
-          emoji="📊"
+          icon="sun"
           title="No insights yet"
           message="Log a few days to unlock your weekly mood analysis."
         />
@@ -37,28 +37,28 @@ export function InsightsScreen({ entries }: InsightsScreenProps) {
             <div className="space-y-4">
               <StatBar
                 label="Mood"
-                emoji="💭"
+                icon="mood"
                 score={stats.avgMood}
                 maxScore={4}
                 color="bg-gradient-to-r from-lavender-200 to-lavender-300"
               />
               <StatBar
                 label="Energy"
-                emoji="⚡"
+                icon="drop"
                 score={stats.avgEnergy}
                 maxScore={3}
                 color="bg-gradient-to-r from-mint-200 to-mint-300"
               />
               <StatBar
                 label="Sleep"
-                emoji="💤"
+                icon="sleep"
                 score={stats.avgSleep}
                 maxScore={3}
                 color="bg-gradient-to-r from-blush-200 to-blush-300"
               />
               <StatBar
                 label="Focus"
-                emoji="🎯"
+                icon="sun"
                 score={stats.avgFocus}
                 maxScore={3}
                 color="bg-gradient-to-r from-cream-200 to-lavender-200"
@@ -77,7 +77,7 @@ export function InsightsScreen({ entries }: InsightsScreenProps) {
               {insights.map((insight, i) => (
                 <InsightCard
                   key={insight.id}
-                  emoji={insight.emoji}
+                  icon={insight.icon}
                   title={insight.title}
                   message={insight.message}
                   type={insight.type}

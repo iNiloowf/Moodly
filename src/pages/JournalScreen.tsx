@@ -2,7 +2,7 @@ import type { DailyEntry } from '../types'
 import { formatFullDate } from '../storage/entries'
 import {
   generateSummary,
-  getMoodEmoji,
+  getMoodIcon,
   getMoodColor,
   getCardAccent,
 } from '../journal/summaries'
@@ -23,7 +23,7 @@ export function JournalScreen({ entries }: JournalScreenProps) {
 
       {entries.length === 0 ? (
         <EmptyState
-          emoji="🌸"
+          icon="mood"
           title="Your journal is empty"
           message="Daily check-ins will appear here as beautiful mood cards."
         />
@@ -34,7 +34,7 @@ export function JournalScreen({ entries }: JournalScreenProps) {
               key={entry.id}
               summary={generateSummary(entry)}
               dateLabel={formatFullDate(entry.date)}
-              moodEmoji={getMoodEmoji(entry.mood)}
+              moodIcon={getMoodIcon(entry.mood)}
               moodGradient={getMoodColor(entry.mood)}
               borderColor={getCardAccent(entry.mood)}
               energy={entry.energy}

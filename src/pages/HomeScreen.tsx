@@ -2,7 +2,7 @@ import type { DailyEntry } from '../types'
 import { formatDate, getTodayDate } from '../storage/entries'
 import {
   generateSummary,
-  getMoodEmoji,
+  getMoodIcon,
   getMoodColor,
   getCardAccent,
 } from '../journal/summaries'
@@ -27,7 +27,8 @@ export function HomeScreen({ entries, onCheckIn }: HomeScreenProps) {
     <div className="animate-fade-in">
       <PageHeader
         title="Moodly"
-        subtitle="Your cozy daily journal 🌸"
+        subtitle="Your cozy daily journal"
+        logo
         action={
           todayEntry ? (
             <span className="rounded-full bg-mint-100 px-3 py-1 text-xs font-bold text-mint-300">
@@ -52,7 +53,7 @@ export function HomeScreen({ entries, onCheckIn }: HomeScreenProps) {
           <EntryCard
             summary={generateSummary(todayEntry)}
             dateLabel="Today"
-            moodEmoji={getMoodEmoji(todayEntry.mood)}
+            moodIcon={getMoodIcon(todayEntry.mood)}
             moodGradient={getMoodColor(todayEntry.mood)}
             borderColor={getCardAccent(todayEntry.mood)}
             energy={todayEntry.energy}
@@ -69,9 +70,9 @@ export function HomeScreen({ entries, onCheckIn }: HomeScreenProps) {
       {!todayEntry && (
         <button
           onClick={onCheckIn}
-          className="mb-6 w-full animate-scale-in rounded-3xl border-2 border-dashed border-lavender-200 bg-white/50 p-8 text-center transition hover:border-lavender-300 hover:bg-white/80"
+          className="mb-6 flex w-full animate-scale-in flex-col items-center rounded-3xl border-2 border-dashed border-lavender-200 bg-white/50 p-8 text-center transition hover:border-lavender-300 hover:bg-white/80"
         >
-          <span className="text-4xl">✨</span>
+          <img src="/icons/mood.png" alt="" className="h-16 w-16 rounded-2xl shadow-soft" />
           <p className="mt-3 text-base font-extrabold text-gray-700">
             How are you feeling today?
           </p>
@@ -87,7 +88,7 @@ export function HomeScreen({ entries, onCheckIn }: HomeScreenProps) {
         </h2>
         {recentEntries.length === 0 ? (
           <EmptyState
-            emoji="📔"
+            icon="mood"
             title="No entries yet"
             message="Start your journaling journey with a quick check-in!"
           />
@@ -100,7 +101,7 @@ export function HomeScreen({ entries, onCheckIn }: HomeScreenProps) {
                   key={entry.id}
                   summary={generateSummary(entry)}
                   dateLabel={formatDate(entry.date)}
-                  moodEmoji={getMoodEmoji(entry.mood)}
+                  moodIcon={getMoodIcon(entry.mood)}
                   moodGradient={getMoodColor(entry.mood)}
                   borderColor={getCardAccent(entry.mood)}
                   energy={entry.energy}

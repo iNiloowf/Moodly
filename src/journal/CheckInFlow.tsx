@@ -13,6 +13,7 @@ import {
   HabitPickerFixed,
   SuccessToast,
 } from '../ui/components'
+import { CATEGORY_ICONS } from '../ui/icons'
 
 interface CheckInFlowProps {
   open: boolean
@@ -119,35 +120,35 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
       <CheckInModal open={open} onClose={handleClose} onSave={handleSave} canSave={canSave}>
         <OptionPicker
           label="How's your mood?"
-          emoji="💭"
+          icon={CATEGORY_ICONS.mood}
           options={MOOD_OPTIONS}
           value={draft.mood}
           onChange={(v) => setDraft((d) => ({ ...d, mood: v }))}
         />
         <OptionPicker
           label="Energy level"
-          emoji="⚡"
+          icon={CATEGORY_ICONS.energy}
           options={LEVEL_OPTIONS}
           value={draft.energy}
           onChange={(v) => setDraft((d) => ({ ...d, energy: v }))}
         />
         <OptionPicker
           label="Sleep quality"
-          emoji="💤"
+          icon={CATEGORY_ICONS.sleep}
           options={SLEEP_OPTIONS}
           value={draft.sleep}
           onChange={(v) => setDraft((d) => ({ ...d, sleep: v }))}
         />
         <OptionPicker
           label="Appetite"
-          emoji="🍽️"
+          icon={CATEGORY_ICONS.appetite}
           options={LEVEL_OPTIONS}
           value={draft.appetite}
           onChange={(v) => setDraft((d) => ({ ...d, appetite: v }))}
         />
         <OptionPicker
           label="Focus level"
-          emoji="🎯"
+          icon={CATEGORY_ICONS.focus}
           options={LEVEL_OPTIONS}
           value={draft.focus}
           onChange={(v) => setDraft((d) => ({ ...d, focus: v }))}
@@ -168,7 +169,7 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
           />
         </div>
       </CheckInModal>
-      <SuccessToast show={showToast} message="Entry saved! 🌸" />
+      <SuccessToast show={showToast} message="Entry saved!" />
     </>
   )
 }

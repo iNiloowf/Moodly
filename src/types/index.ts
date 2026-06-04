@@ -1,3 +1,5 @@
+import type { MoodlyIconName } from '../ui/icons'
+
 export type Mood = 'happy' | 'normal' | 'low' | 'stressed'
 export type Level = 'low' | 'medium' | 'high'
 export type SleepQuality = 'bad' | 'okay' | 'great'
@@ -28,23 +30,23 @@ export interface CheckInDraft {
   habits: HabitTag[]
 }
 
-export const MOOD_OPTIONS: { value: Mood; emoji: string; label: string }[] = [
-  { value: 'happy', emoji: '😊', label: 'Happy' },
-  { value: 'normal', emoji: '😐', label: 'Normal' },
-  { value: 'low', emoji: '😔', label: 'Low' },
-  { value: 'stressed', emoji: '😰', label: 'Stressed' },
+export const MOOD_OPTIONS: { value: Mood; icon: MoodlyIconName; label: string }[] = [
+  { value: 'happy', icon: 'mood', label: 'Happy' },
+  { value: 'normal', icon: 'sun', label: 'Normal' },
+  { value: 'low', icon: 'drop', label: 'Low' },
+  { value: 'stressed', icon: 'sleep', label: 'Stressed' },
 ]
 
-export const LEVEL_OPTIONS: { value: Level; emoji: string; label: string }[] = [
-  { value: 'low', emoji: '🔋', label: 'Low' },
-  { value: 'medium', emoji: '⚡', label: 'Medium' },
-  { value: 'high', emoji: '🔥', label: 'High' },
+export const LEVEL_OPTIONS: { value: Level; icon: MoodlyIconName; label: string }[] = [
+  { value: 'low', icon: 'drop', label: 'Low' },
+  { value: 'medium', icon: 'sun', label: 'Medium' },
+  { value: 'high', icon: 'mood', label: 'High' },
 ]
 
-export const SLEEP_OPTIONS: { value: SleepQuality; emoji: string; label: string }[] = [
-  { value: 'bad', emoji: '😴', label: 'Bad' },
-  { value: 'okay', emoji: '💤', label: 'Okay' },
-  { value: 'great', emoji: '✨', label: 'Great' },
+export const SLEEP_OPTIONS: { value: SleepQuality; icon: MoodlyIconName; label: string }[] = [
+  { value: 'bad', icon: 'sleep', label: 'Bad' },
+  { value: 'okay', icon: 'sun', label: 'Okay' },
+  { value: 'great', icon: 'mood', label: 'Great' },
 ]
 
 export const HABIT_OPTIONS: { value: HabitTag; emoji: string; label: string }[] = [

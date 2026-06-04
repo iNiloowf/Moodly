@@ -1,8 +1,9 @@
 import type { DailyEntry } from '../types'
 import { formatDate } from '../storage/entries'
-import { generateSummary, getMoodEmoji } from '../journal/summaries'
+import { generateSummary, getMoodIcon } from '../journal/summaries'
 import { HABIT_OPTIONS } from '../types'
 import { PageHeader, EmptyState } from '../ui/components'
+import { MoodlyIcon } from '../ui/MoodlyIcon'
 
 interface TimelineScreenProps {
   entries: DailyEntry[]
@@ -26,7 +27,7 @@ export function TimelineScreen({ entries }: TimelineScreenProps) {
 
       {sorted.length === 0 ? (
         <EmptyState
-          emoji="📅"
+          icon="sun"
           title="Timeline is empty"
           message="Your daily entries will appear here chronologically."
         />
@@ -49,7 +50,7 @@ export function TimelineScreen({ entries }: TimelineScreenProps) {
                   <span className="text-xs font-bold text-gray-400">
                     {formatDate(entry.date)}
                   </span>
-                  <span className="text-xl">{getMoodEmoji(entry.mood)}</span>
+                  <MoodlyIcon name={getMoodIcon(entry.mood)} size={28} className="rounded-lg" />
                 </div>
 
                 <p className="text-sm font-bold text-gray-700">
@@ -57,10 +58,10 @@ export function TimelineScreen({ entries }: TimelineScreenProps) {
                 </p>
 
                 <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-bold text-gray-400">
-                  <span>⚡ {entry.energy}</span>
-                  <span>💤 {entry.sleep}</span>
-                  <span>🍽️ {entry.appetite}</span>
-                  <span>🎯 {entry.focus}</span>
+                  <span className="flex items-center gap-1"><MoodlyIcon name="drop" size={14} /> {entry.energy}</span>
+                  <span className="flex items-center gap-1"><MoodlyIcon name="sleep" size={14} /> {entry.sleep}</span>
+                  <span className="flex items-center gap-1"><MoodlyIcon name="drop" size={14} /> {entry.appetite}</span>
+                  <span className="flex items-center gap-1"><MoodlyIcon name="sun" size={14} /> {entry.focus}</span>
                 </div>
 
                 {entry.habits.length > 0 && (
