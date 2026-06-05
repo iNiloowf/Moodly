@@ -135,12 +135,16 @@ interface StatBarProps {
   score: number
   maxScore: number
   color: string
+  delay?: number
 }
 
-export function StatBar({ label, emoji, score, maxScore, color }: StatBarProps) {
+export function StatBar({ label, emoji, score, maxScore, color, delay = 0 }: StatBarProps) {
   const pct = Math.round((score / maxScore) * 100)
   return (
-    <div className="space-y-2">
+    <div
+      className="animate-slide-up space-y-2"
+      style={{ animationDelay: `${delay}ms`, animationFillMode: 'both' }}
+    >
       <div className="flex items-center justify-between">
         <span className="text-sm font-bold text-gray-700">
           {emoji} {label}
@@ -273,9 +277,21 @@ interface CheckInModalProps {
   onSave: () => void
   children: ReactNode
   canSave: boolean
+  title?: string
+  subtitle?: string
+  saveLabel?: string
 }
 
-export function CheckInModal({ open, onClose, onSave, children, canSave }: CheckInModalProps) {
+export function CheckInModal({
+  open,
+  onClose,
+  onSave,
+  children,
+  canSave,
+  title = 'Quick Check-in',
+  subtitle = 'Under 10 seconds ✨',
+  saveLabel = "Save today's entry 💾",
+}: CheckInModalProps) {
   if (!open) return null
 
   return (
@@ -284,8 +300,8 @@ export function CheckInModal({ open, onClose, onSave, children, canSave }: Check
       <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[92vh] max-w-md animate-slide-up overflow-y-auto rounded-t-[2rem] bg-gradient-to-b from-lavender-50 to-cream-50 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-extrabold text-gray-800">Quick Check-in</h2>
-            <p className="text-xs font-medium text-gray-400">Under 10 seconds ✨</p>
+            <h2 className="text-xl font-extrabold text-gray-800">{title}</h2>
+            <p className="text-xs font-medium text-gray-400">{subtitle}</p>
           </div>
           <button
             onClick={onClose}
@@ -304,7 +320,7 @@ export function CheckInModal({ open, onClose, onSave, children, canSave }: Check
               : 'cursor-not-allowed bg-gray-200 text-gray-400'
           }`}
         >
-          Save today&apos;s entry 💾
+          {saveLabel}
         </button>
       </div>
     </div>

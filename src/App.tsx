@@ -16,6 +16,8 @@ export default function App() {
   const [entries, setEntries] = useState<DailyEntry[]>([])
   const [activeTab, setActiveTab] = useState<TabId>('home')
   const [checkInOpen, setCheckInOpen] = useState(false)
+  const [checkInEntry, setCheckInEntry] = useState<DailyEntry | undefined>()
+  const [insightsKey, setInsightsKey] = useState(0)
   const [booting, setBooting] = useState(isCloudEnabled)
 
   useEffect(() => {
@@ -59,6 +61,13 @@ export default function App() {
     }
   }, [user, booting])
 
+  const handleTabChange = useCallback((tab: TabId) => {
+    if (tab === 'insights') {
+      setInsightsKey((k) => k + 1)
+    }
+    setActiveTab(tab)
+  }, [])
+
   const todayEntry = entries.find((e) => e.date === getTodayDate())
 
   const handleSave = useCallback(
@@ -75,8 +84,14 @@ export default function App() {
     [user],
   )
 
-  const handleCheckIn = useCallback(() => {
+  const openCheckIn = useCallback((entry?: DailyEntry) => {
+    setCheckInEntry(entry)
     setCheckInOpen(true)
+  }, [])
+
+  const closeCheckIn = useCallback(() => {
+    setCheckInOpen(false)
+    setCheckInEntry(undefined)
   }, [])
 
   const handleLogin = useCallback(async (loggedInUser: User) => {
@@ -96,6 +111,7 @@ export default function App() {
     setEntries([])
     setActiveTab('home')
     setCheckInOpen(false)
+    setCheckInEntry(undefined)
   }, [])
 
   if (booting) {
@@ -117,12 +133,16 @@ export default function App() {
           <HomeScreen
             entries={entries}
             user={user}
-            onCheckIn={handleCheckIn}
+            onCheckIn={() => openCheckIn(todayEntry)}
             onOpenProfile={() => setActiveTab('profile')}
           />
         )}
-        {activeTab === 'journal' && <JournalScreen entries={entries} />}
-        {activeTab === 'insights' && <InsightsScreen entries={entries} />}
+        {activeTab === 'journal' && (
+          <JournalScreen entries={entries} onEditEntry={openCheckIn} />
+        )}
+        {activeTab === 'insights' && (
+          <InsightsScreen key={insightsKey} entries={entries} />
+        )}
         {activeTab === 'timeline' && <TimelineScreen entries={entries} />}
         {activeTab === 'profile' && (
           <ProfileScreen
@@ -138,13 +158,13 @@ export default function App() {
         )}
       </main>
 
-      <BottomNav active={activeTab} onChange={setActiveTab} />
+      <BottomNav active={activeTab} onChange={handleTabChange} />
 
       <CheckInFlow
         open={checkInOpen}
-        onClose={() => setCheckInOpen(false)}
+        onClose={closeCheckIn}
         onSave={handleSave}
-        existingEntry={todayEntry}
+        existingEntry={checkInEntry}
       />
     </div>
   )

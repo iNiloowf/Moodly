@@ -82,7 +82,7 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
 
     const entry: DailyEntry = {
       id: existingEntry?.id ?? crypto.randomUUID(),
-      date: getTodayDate(),
+      date: existingEntry?.date ?? getTodayDate(),
       mood: draft.mood!,
       energy: draft.energy!,
       sleep: draft.sleep!,
@@ -126,9 +126,19 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
     }
   }, [open, resetDraft])
 
+  const isEditing = Boolean(existingEntry)
+
   return (
     <>
-      <CheckInModal open={open} onClose={handleClose} onSave={handleSave} canSave={canSave && !saving}>
+      <CheckInModal
+        open={open}
+        onClose={handleClose}
+        onSave={handleSave}
+        canSave={canSave && !saving}
+        title={isEditing ? 'Edit entry' : 'Quick Check-in'}
+        subtitle={isEditing ? 'Update your day' : 'Under 10 seconds ✨'}
+        saveLabel={isEditing ? 'Save changes 💾' : "Save today's entry 💾"}
+      >
         <OptionPicker
           label="How's your mood?"
           emoji="💭"
@@ -183,7 +193,10 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
           <p className="text-sm font-semibold text-blush-300">{saveError}</p>
         )}
       </CheckInModal>
-      <SuccessToast show={showToast} message="Entry saved! 🌸" />
+      <SuccessToast
+        show={showToast}
+        message={isEditing ? 'Entry updated! 🌸' : 'Entry saved! 🌸'}
+      />
     </>
   )
 }
