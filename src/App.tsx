@@ -63,9 +63,14 @@ export default function App() {
 
   const handleSave = useCallback(
     async (entry: DailyEntry) => {
-      if (!user) return
-      const updated = await addEntry(entry, user.id)
+      if (!user) throw new Error('Not signed in')
+
+      const { entries: updated } = await addEntry(entry, user.id)
       setEntries(updated)
+
+      if (updated.length === 0) {
+        throw new Error('Save failed — please try again')
+      }
     },
     [user],
   )

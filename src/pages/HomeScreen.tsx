@@ -108,11 +108,17 @@ export function HomeScreen({ entries, user, onCheckIn, onOpenProfile }: HomeScre
           Recent
         </h2>
         {entries.filter((e) => e.date !== getTodayDate()).length === 0 ? (
-          <EmptyState
-            emoji="📔"
-            title="No entries yet"
-            message="Start your journaling journey with a quick check-in!"
-          />
+          todayEntry ? (
+            <p className="py-6 text-center text-sm font-medium text-gray-400">
+              Your past days will show up here 📔
+            </p>
+          ) : (
+            <EmptyState
+              emoji="📔"
+              title="No entries yet"
+              message="Start your journaling journey with a quick check-in!"
+            />
+          )
         ) : (
           <div className="space-y-4">
             {recentEntries

@@ -37,6 +37,25 @@ function writeStore(userId: string, entries: DailyEntry[]): void {
   }
 }
 
+function mergeByDate(local: DailyEntry[], remote: DailyEntry[]): DailyEntry[] {
+  const map = new Map<string, DailyEntry>()
+  for (const entry of local) map.set(entry.date, entry)
+  for (const entry of remote) map.set(entry.date, entry)
+  return [...map.values()].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  )
+}
+
+function upsertLocalEntry(entry: DailyEntry, userId: string): DailyEntry[] {
+  const entries = readStore(userId)
+  const filtered = entries.filter((e) => e.date !== entry.date)
+  const updated = [entry, ...filtered].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  )
+  writeStore(userId, updated)
+  return updated
+}
+
 export function clearEntriesCache(): void {
   memoryStore = null
   memoryUserId = null
@@ -61,15 +80,18 @@ export async function fetchEntries(userId?: string): Promise<DailyEntry[]> {
   const id = userId ?? session?.userId
   if (!id) return []
 
+  const local = loadEntries(id)
+
   if (isCloudEnabled && session?.token) {
     const result = await cloudGetEntries(session.token)
-    if (!result.ok) return []
-    memoryStore = result.entries
-    memoryUserId = id
-    return result.entries
+    if (result.ok) {
+      const merged = mergeByDate(local, result.entries)
+      writeStore(id, merged)
+      return merged
+    }
   }
 
-  return loadEntries(id)
+  return local
 }
 
 export function saveEntries(entries: DailyEntry[], userId?: string): void {
@@ -81,26 +103,19 @@ export function saveEntries(entries: DailyEntry[], userId?: string): void {
 export async function addEntry(
   entry: DailyEntry,
   userId?: string,
-): Promise<DailyEntry[]> {
+): Promise<{ entries: DailyEntry[]; cloudSynced: boolean }> {
   const session = getSession()
   const id = userId ?? session?.userId
-  if (!id) return []
+  if (!id) return { entries: [], cloudSynced: false }
+
+  const updated = upsertLocalEntry(entry, id)
 
   if (isCloudEnabled && session?.token) {
     const result = await cloudUpsertEntry(session.token, entry)
-    if (!result.ok) return loadEntries(id)
-
-    const entries = await fetchEntries(id)
-    return entries
+    return { entries: updated, cloudSynced: result.ok }
   }
 
-  const entries = loadEntries(id)
-  const filtered = entries.filter((e) => e.date !== entry.date)
-  const updated = [entry, ...filtered].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  )
-  saveEntries(updated, id)
-  return updated
+  return { entries: updated, cloudSynced: true }
 }
 
 export function getEntryByDate(date: string, userId?: string): DailyEntry | undefined {

@@ -17,7 +17,7 @@ import {
 interface CheckInFlowProps {
   open: boolean
   onClose: () => void
-  onSave: (entry: DailyEntry) => void
+  onSave: (entry: DailyEntry) => Promise<void>
   existingEntry?: DailyEntry
 }
 
@@ -46,6 +46,8 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
       : emptyDraft(),
   )
   const [showToast, setShowToast] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const resetDraft = useCallback(() => {
     setDraft(
@@ -75,8 +77,8 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
     draft.appetite !== null &&
     draft.focus !== null
 
-  const handleSave = () => {
-    if (!canSave) return
+  const handleSave = async () => {
+    if (!canSave || saving) return
 
     const entry: DailyEntry = {
       id: existingEntry?.id ?? crypto.randomUUID(),
@@ -88,15 +90,24 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
       focus: draft.focus!,
       note: draft.note.trim() || undefined,
       habits: draft.habits,
-      createdAt: new Date().toISOString(),
+      createdAt: existingEntry?.createdAt ?? new Date().toISOString(),
     }
 
-    onSave(entry)
-    setShowToast(true)
-    setTimeout(() => {
-      setShowToast(false)
-      handleClose()
-    }, 1200)
+    setSaveError('')
+    setSaving(true)
+
+    try {
+      await onSave(entry)
+      setShowToast(true)
+      setTimeout(() => {
+        setShowToast(false)
+        handleClose()
+      }, 1200)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save entry')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const toggleHabit = (habit: string) => {
@@ -111,12 +122,13 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
   useEffect(() => {
     if (open) {
       resetDraft()
+      setSaveError('')
     }
   }, [open, resetDraft])
 
   return (
     <>
-      <CheckInModal open={open} onClose={handleClose} onSave={handleSave} canSave={canSave}>
+      <CheckInModal open={open} onClose={handleClose} onSave={handleSave} canSave={canSave && !saving}>
         <OptionPicker
           label="How's your mood?"
           emoji="💭"
@@ -167,6 +179,9 @@ export function CheckInFlow({ open, onClose, onSave, existingEntry }: CheckInFlo
             className="w-full resize-none rounded-2xl border-2 border-transparent bg-white/70 px-4 py-3 text-sm font-medium text-gray-700 placeholder:text-gray-300 focus:border-lavender-200 focus:outline-none"
           />
         </div>
+        {saveError && (
+          <p className="text-sm font-semibold text-blush-300">{saveError}</p>
+        )}
       </CheckInModal>
       <SuccessToast show={showToast} message="Entry saved! 🌸" />
     </>

@@ -22,6 +22,17 @@ function mapUser(raw: Record<string, unknown>): User {
 }
 
 function mapEntry(raw: Record<string, unknown>): DailyEntry {
+  let habits: DailyEntry['habits'] = []
+  if (Array.isArray(raw.habits)) {
+    habits = raw.habits as DailyEntry['habits']
+  } else if (typeof raw.habits === 'string') {
+    try {
+      habits = JSON.parse(raw.habits) as DailyEntry['habits']
+    } catch {
+      habits = []
+    }
+  }
+
   return {
     id: String(raw.id),
     date: String(raw.date),
@@ -31,7 +42,7 @@ function mapEntry(raw: Record<string, unknown>): DailyEntry {
     appetite: raw.appetite as DailyEntry['appetite'],
     focus: raw.focus as DailyEntry['focus'],
     note: raw.note ? String(raw.note) : undefined,
-    habits: (raw.habits as DailyEntry['habits']) ?? [],
+    habits,
     createdAt: String(raw.createdAt ?? raw.created_at ?? new Date().toISOString()),
   }
 }
@@ -103,8 +114,8 @@ export async function cloudGetEntries(
   const { data, error } = await supabase!.rpc('moodly_get_entries', { p_token: token })
   if (error) return { ok: false, error: rpcError(error) }
 
-  const rows = (data as Record<string, unknown>[]) ?? []
-  return { ok: true, entries: rows.map(mapEntry) }
+  const rows = Array.isArray(data) ? data : data ? [data] : []
+  return { ok: true, entries: rows.map((row) => mapEntry(row as Record<string, unknown>)) }
 }
 
 export async function cloudUpsertEntry(
